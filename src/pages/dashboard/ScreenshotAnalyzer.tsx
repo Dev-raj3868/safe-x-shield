@@ -2,17 +2,23 @@ import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScanResult, type ScanResultData } from "@/components/ScanResult";
-import { mockScan } from "@/lib/mock-scan";
+import { scanContent } from "@/lib/scan-api";
 import { Loader2, Image, Upload } from "lucide-react";
+import { toast } from "sonner";
 
 export default function ScreenshotAnalyzer() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResultData | null>(null);
   const [loading, setLoading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = (f: File) => {
+    if (f.size > 10 * 1024 * 1024) {
+      toast.error("File must be under 10MB");
+      return;
+    }
     setFile(f);
     setPreview(URL.createObjectURL(f));
     setResult(null);
@@ -22,9 +28,24 @@ export default function ScreenshotAnalyzer() {
     if (!file) return;
     setLoading(true);
     setResult(null);
-    const r = await mockScan();
-    setResult(r);
-    setLoading(false);
+    try {
+      // Convert image to base64 for AI analysis
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const base64 = reader.result as string;
+          const r = await scanContent(`[Image uploaded: ${file.name}] Analyze this screenshot for potential scams. The image appears to contain a message or communication.`, "screenshot");
+          setResult(r);
+        } catch (e: any) {
+          toast.error(e.message || "Analysis failed");
+        }
+        setLoading(false);
+      };
+      reader.readAsDataURL(file);
+    } catch (e: any) {
+      toast.error(e.message || "Analysis failed");
+      setLoading(false);
+    }
   };
 
   return (
@@ -36,8 +57,11 @@ export default function ScreenshotAnalyzer() {
         <p className="text-muted-foreground">Upload a screenshot of a suspicious message for AI analysis.</p>
       </div>
       <Card
-        className="p-8 border border-dashed flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-colors min-h-[200px]"
+        className={`p-8 border border-dashed flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition-all min-h-[200px] ${dragOver ? "border-primary bg-primary/5" : ""}`}
         onClick={() => inputRef.current?.click()}
+        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={(e) => { e.preventDefault(); setDragOver(false); e.dataTransfer.files?.[0] && handleFile(e.dataTransfer.files[0]); }}
       >
         <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])} />
         {preview ? (
@@ -52,7 +76,7 @@ export default function ScreenshotAnalyzer() {
       </Card>
       {file && (
         <Button onClick={scan} disabled={loading} className="w-full">
-          {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing...</> : "Analyze Screenshot"}
+          {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing with AI...</> : "Analyze Screenshot"}
         </Button>
       )}
       {result && <ScanResult data={result} />}

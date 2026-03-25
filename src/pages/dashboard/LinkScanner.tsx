@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { ScanResult, type ScanResultData } from "@/components/ScanResult";
-import { mockScan } from "@/lib/mock-scan";
+import { scanContent } from "@/lib/scan-api";
 import { Loader2, Link2 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function LinkScanner() {
   const [url, setUrl] = useState("");
@@ -15,8 +16,12 @@ export default function LinkScanner() {
     if (!url.trim()) return;
     setLoading(true);
     setResult(null);
-    const r = await mockScan();
-    setResult(r);
+    try {
+      const r = await scanContent(url, "link");
+      setResult(r);
+    } catch (e: any) {
+      toast.error(e.message || "Scan failed");
+    }
     setLoading(false);
   };
 
@@ -28,7 +33,7 @@ export default function LinkScanner() {
         </h1>
         <p className="text-muted-foreground">Enter a suspicious URL to check if it's safe.</p>
       </div>
-      <Card className="p-6 border">
+      <Card className="p-6 border hover:shadow-md transition-shadow">
         <div className="flex gap-3">
           <Input
             placeholder="https://suspicious-link.com..."
@@ -37,7 +42,7 @@ export default function LinkScanner() {
             className="flex-1"
           />
           <Button onClick={scan} disabled={loading || !url.trim()}>
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Scan"}
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Check Link"}
           </Button>
         </div>
       </Card>

@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { ScanResult, type ScanResultData } from "@/components/ScanResult";
-import { mockScan } from "@/lib/mock-scan";
+import { scanContent } from "@/lib/scan-api";
 import { Loader2, MessageSquare } from "lucide-react";
+import { toast } from "sonner";
 
 export default function MessageScanner() {
   const [text, setText] = useState("");
@@ -15,8 +16,12 @@ export default function MessageScanner() {
     if (!text.trim()) return;
     setLoading(true);
     setResult(null);
-    const r = await mockScan();
-    setResult(r);
+    try {
+      const r = await scanContent(text, "message");
+      setResult(r);
+    } catch (e: any) {
+      toast.error(e.message || "Scan failed");
+    }
     setLoading(false);
   };
 
@@ -28,7 +33,7 @@ export default function MessageScanner() {
         </h1>
         <p className="text-muted-foreground">Paste a suspicious message below to analyze it for scam indicators.</p>
       </div>
-      <Card className="p-6 border">
+      <Card className="p-6 border hover:shadow-md transition-shadow">
         <Textarea
           placeholder="Paste suspicious text message, email, or SMS here..."
           className="min-h-[150px] resize-none mb-4"
@@ -36,7 +41,7 @@ export default function MessageScanner() {
           onChange={(e) => setText(e.target.value)}
         />
         <Button onClick={scan} disabled={loading || !text.trim()} className="w-full">
-          {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing...</> : "Scan Message"}
+          {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing with AI...</> : "Analyze Message"}
         </Button>
       </Card>
       {result && <ScanResult data={result} />}
