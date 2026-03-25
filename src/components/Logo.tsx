@@ -1,5 +1,9 @@
+import { forwardRef } from "react";
 import logoImg from "@/assets/safex-logo.jpg";
 
-export function Logo({ className = "h-8" }: { className?: string }) {
-  return <img src={logoImg} alt="SafeX" className={className} />;
-}
+export const Logo = forwardRef<HTMLImageElement, { className?: string }>(
+  ({ className = "h-8" }, ref) => {
+    return <img ref={ref} src={logoImg} alt="SafeX" className={className} />;
+  }
+);
+Logo.displayName = "Logo";
