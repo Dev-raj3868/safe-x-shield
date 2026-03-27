@@ -2,26 +2,46 @@ import { Card } from "@/components/ui/card";
 import { RiskBadge } from "@/components/RiskBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { History } from "lucide-react";
-import { useState } from "react";
+import { History, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 type RiskLevel = "safe" | "warning" | "danger";
 
-const mockHistory = [
-  { id: 1, type: "Message", input: "Your bank account has been locked...", risk: "danger" as RiskLevel, confidence: 94, date: "2026-03-25" },
-  { id: 2, type: "Link", input: "https://free-prize-winner.com/claim", risk: "danger" as RiskLevel, confidence: 88, date: "2026-03-24" },
-  { id: 3, type: "Message", input: "Your package is on the way. Track: ...", risk: "safe" as RiskLevel, confidence: 91, date: "2026-03-24" },
-  { id: 4, type: "Link", input: "https://docs.google.com/forms/abc", risk: "warning" as RiskLevel, confidence: 62, date: "2026-03-23" },
-  { id: 5, type: "Screenshot", input: "screenshot_whatsapp.png", risk: "danger" as RiskLevel, confidence: 87, date: "2026-03-22" },
-];
+interface ScanRecord {
+  id: string;
+  scan_type: string;
+  input_content: string;
+  risk_level: RiskLevel;
+  confidence: number;
+  scam_type: string;
+  created_at: string;
+}
 
 export default function ScanHistory() {
   const [filter, setFilter] = useState("");
   const [riskFilter, setRiskFilter] = useState<"all" | RiskLevel>("all");
+  const [scans, setScans] = useState<ScanRecord[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const filtered = mockHistory.filter((h) => {
-    const matchesText = h.input.toLowerCase().includes(filter.toLowerCase()) || h.type.toLowerCase().includes(filter.toLowerCase());
-    const matchesRisk = riskFilter === "all" || h.risk === riskFilter;
+  useEffect(() => {
+    const load = async () => {
+      const { data, error } = await supabase
+        .from("scan_history")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (!error && data) {
+        setScans(data as unknown as ScanRecord[]);
+      }
+      setLoading(false);
+    };
+    load();
+  }, []);
+
+  const filtered = scans.filter((h) => {
+    const matchesText = h.input_content.toLowerCase().includes(filter.toLowerCase()) || h.scan_type.toLowerCase().includes(filter.toLowerCase());
+    const matchesRisk = riskFilter === "all" || h.risk_level === riskFilter;
     return matchesText && matchesRisk;
   });
 
@@ -43,24 +63,31 @@ export default function ScanHistory() {
           ))}
         </div>
       </div>
-      <div className="space-y-3">
-        {filtered.map((h) => (
-          <Card key={h.id} className="p-4 border flex items-center justify-between hover:shadow-md transition-shadow">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-medium text-muted-foreground bg-muted rounded px-2 py-0.5">{h.type}</span>
-                <span className="text-xs text-muted-foreground">{h.date}</span>
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map((h) => (
+            <Card key={h.id} className="p-4 border flex items-center justify-between hover:shadow-md transition-shadow">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-xs font-medium text-muted-foreground bg-muted rounded px-2 py-0.5 capitalize">{h.scan_type}</span>
+                  <span className="text-xs text-muted-foreground">{new Date(h.created_at).toLocaleDateString()}</span>
+                  <span className="text-xs text-muted-foreground">{h.scam_type}</span>
+                </div>
+                <p className="text-sm text-foreground truncate">{h.input_content}</p>
               </div>
-              <p className="text-sm text-foreground truncate">{h.input}</p>
-            </div>
-            <div className="flex items-center gap-3 ml-4">
-              <span className="text-sm font-medium text-muted-foreground">{h.confidence}%</span>
-              <RiskBadge level={h.risk} />
-            </div>
-          </Card>
-        ))}
-        {filtered.length === 0 && <p className="text-center text-muted-foreground py-8">No results found.</p>}
-      </div>
+              <div className="flex items-center gap-3 ml-4">
+                <span className="text-sm font-medium text-muted-foreground">{h.confidence}%</span>
+                <RiskBadge level={h.risk_level} />
+              </div>
+            </Card>
+          ))}
+          {filtered.length === 0 && <p className="text-center text-muted-foreground py-8">{scans.length === 0 ? "No scans yet. Try scanning a message or link!" : "No results found."}</p>}
+        </div>
+      )}
     </div>
   );
 }

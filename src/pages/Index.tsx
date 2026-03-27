@@ -9,7 +9,8 @@ import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
-  Shield, MessageSquare, Link2, Image, History, Zap, Lock, CheckCircle, ArrowRight, Loader2, Menu, X, Users, Globe, Award
+  Shield, MessageSquare, Link2, Image, History, Zap, Lock, CheckCircle, ArrowRight, Loader2, Menu, X, Users, Globe, Award,
+  AlertTriangle, Eye, Clock, Fingerprint, BarChart3, Headphones
 } from "lucide-react";
 
 const features = [
@@ -29,9 +30,9 @@ const stats = [
 ];
 
 const testimonials = [
-  { name: "Sarah K.", role: "Small Business Owner", text: "SafeX saved my business from a sophisticated phishing attack. The AI detected what my email filter missed." },
-  { name: "James L.", role: "IT Manager", text: "We use SafeX to train our team on recognizing scams. The detailed analysis reports are invaluable." },
-  { name: "Priya M.", role: "Student", text: "I almost clicked a fake job offer link. SafeX flagged it as dangerous in seconds. Highly recommend!" },
+  { name: "Sarah K.", role: "Small Business Owner", text: "SafeX saved my business from a sophisticated phishing attack. The AI detected what my email filter missed.", avatar: "SK" },
+  { name: "James L.", role: "IT Manager", text: "We use SafeX to train our team on recognizing scams. The detailed analysis reports are invaluable.", avatar: "JL" },
+  { name: "Priya M.", role: "Student", text: "I almost clicked a fake job offer link. SafeX flagged it as dangerous in seconds. Highly recommend!", avatar: "PM" },
 ];
 
 const pricing = [
@@ -53,9 +54,28 @@ const pricing = [
   },
 ];
 
+const scamTypes = [
+  { icon: AlertTriangle, title: "Phishing Emails", desc: "Fake emails mimicking banks, services, and employers to steal credentials." },
+  { icon: Link2, title: "Malicious Links", desc: "URLs designed to download malware or redirect to fake login pages." },
+  { icon: Eye, title: "Impersonation", desc: "Scammers pretending to be friends, family, or authority figures." },
+  { icon: Fingerprint, title: "Identity Theft", desc: "Attempts to collect personal information for fraudulent purposes." },
+];
+
+const whyChoose = [
+  { icon: Zap, title: "Lightning Fast", desc: "Results in under 2 seconds with our optimized AI pipeline." },
+  { icon: BarChart3, title: "99.2% Accuracy", desc: "Industry-leading detection rate trained on millions of real scam samples." },
+  { icon: Clock, title: "24/7 Protection", desc: "Always-on monitoring and detection that never sleeps." },
+  { icon: Headphones, title: "Expert Support", desc: "Dedicated team ready to help you understand and respond to threats." },
+];
+
 const fadeUp = {
   hidden: { opacity: 0, y: 30 },
   visible: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.1, duration: 0.5 } }),
+};
+
+const stagger = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.08 } },
 };
 
 export default function Index() {
@@ -72,7 +92,6 @@ export default function Index() {
       const result = await scanContent(demoText, "message");
       setDemoResult(result);
     } catch {
-      // Fallback to mock if edge function not ready
       const { mockScan } = await import("@/lib/mock-scan");
       const result = await mockScan();
       setDemoResult(result);
@@ -85,21 +104,21 @@ export default function Index() {
       {/* Nav */}
       <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b">
         <div className="container flex items-center justify-between h-16">
-          <Logo className="h-8" />
+          <Logo className="h-10" />
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-            <a href="#features" className="hover:text-foreground transition-colors">Features</a>
-            <a href="#pricing" className="hover:text-foreground transition-colors">Pricing</a>
-            <a href="#testimonials" className="hover:text-foreground transition-colors">Reviews</a>
+            <a href="#features" className="hover:text-primary transition-colors">Features</a>
+            <a href="#how-it-works" className="hover:text-primary transition-colors">How it Works</a>
+            <a href="#pricing" className="hover:text-primary transition-colors">Pricing</a>
+            <a href="#testimonials" className="hover:text-primary transition-colors">Reviews</a>
           </div>
           <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" asChild><Link to="/login">Log in</Link></Button>
-            <Button asChild><Link to="/signup">Get Started</Link></Button>
+            <Button variant="ghost" asChild className="hover:text-primary"><Link to="/login">Log in</Link></Button>
+            <Button asChild className="hover:scale-105 transition-transform"><Link to="/signup">Get Started</Link></Button>
           </div>
           <button className="md:hidden p-2 text-foreground" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
-        {/* Mobile menu */}
         {mobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
@@ -108,9 +127,10 @@ export default function Index() {
             className="md:hidden border-t bg-background"
           >
             <div className="container py-4 space-y-3">
-              <a href="#features" className="block text-sm text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Features</a>
-              <a href="#pricing" className="block text-sm text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Pricing</a>
-              <a href="#testimonials" className="block text-sm text-muted-foreground hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>Reviews</a>
+              <a href="#features" className="block text-sm text-muted-foreground hover:text-primary" onClick={() => setMobileMenuOpen(false)}>Features</a>
+              <a href="#how-it-works" className="block text-sm text-muted-foreground hover:text-primary" onClick={() => setMobileMenuOpen(false)}>How it Works</a>
+              <a href="#pricing" className="block text-sm text-muted-foreground hover:text-primary" onClick={() => setMobileMenuOpen(false)}>Pricing</a>
+              <a href="#testimonials" className="block text-sm text-muted-foreground hover:text-primary" onClick={() => setMobileMenuOpen(false)}>Reviews</a>
               <div className="flex gap-3 pt-2">
                 <Button variant="outline" asChild className="flex-1"><Link to="/login">Log in</Link></Button>
                 <Button asChild className="flex-1"><Link to="/signup">Get Started</Link></Button>
@@ -124,32 +144,34 @@ export default function Index() {
       <section className="py-20 md:py-32">
         <div className="container text-center max-w-3xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <div className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm text-muted-foreground mb-6 hover:border-primary/50 transition-colors cursor-default">
+            <div className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm text-muted-foreground mb-6 hover:border-primary/50 hover:shadow-sm transition-all cursor-default">
               <Shield className="h-4 w-4 text-primary animate-pulse" />
               AI-Powered Scam Detection
             </div>
             <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-foreground leading-tight">
               Check if it's a scam<br />
-              <span className="text-gradient">in seconds</span>
+              <span className="text-primary">in seconds</span>
             </h1>
             <p className="mt-6 text-lg text-muted-foreground max-w-xl mx-auto">
               Protect yourself from phishing, fraud, and online scams. Paste a message, drop a link, or upload a screenshot — SafeX analyzes it instantly.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button size="lg" asChild className="w-full sm:w-auto hover:scale-105 transition-transform"><Link to="/signup">Start for Free <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-              <Button size="lg" variant="outline" asChild className="w-full sm:w-auto hover:scale-105 transition-transform"><a href="#demo">Try Demo</a></Button>
+              <Button size="lg" asChild className="w-full sm:w-auto hover:scale-105 hover:shadow-md transition-all"><Link to="/signup">Start for Free <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button size="lg" variant="outline" asChild className="w-full sm:w-auto hover:scale-105 hover:shadow-sm transition-all"><a href="#demo">Try Demo</a></Button>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Stats */}
-      <section className="py-16 border-y bg-secondary/20">
+      <section className="py-16 border-y bg-secondary/30">
         <div className="container">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((s, i) => (
-              <motion.div key={s.label} custom={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center">
-                <s.icon className="h-8 w-8 text-primary mx-auto mb-3 opacity-80" />
+              <motion.div key={s.label} custom={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center group">
+                <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3 group-hover:bg-primary/20 group-hover:scale-110 transition-all">
+                  <s.icon className="h-7 w-7 text-primary" />
+                </div>
                 <p className="text-3xl md:text-4xl font-extrabold text-foreground">
                   <AnimatedCounter target={s.value} suffix={s.suffix} />
                 </p>
@@ -164,12 +186,35 @@ export default function Index() {
       <section className="py-10 border-b">
         <div className="container">
           <p className="text-center text-xs uppercase tracking-widest text-muted-foreground mb-6">Trusted Technology</p>
-          <div className="flex flex-wrap items-center justify-center gap-8 opacity-50">
+          <div className="flex flex-wrap items-center justify-center gap-8">
             {["AES-256 Encrypted", "SOC 2 Compliant", "GDPR Ready", "99.9% Uptime"].map((t) => (
-              <div key={t} className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <div key={t} className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors cursor-default">
                 <CheckCircle className="h-4 w-4 text-success" />
                 {t}
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Scam Types We Detect */}
+      <section className="py-24">
+        <div className="container max-w-5xl">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <h2 className="text-3xl font-bold text-center text-foreground mb-4">Scams we detect</h2>
+            <p className="text-center text-muted-foreground mb-12 max-w-lg mx-auto">Our AI is trained to identify the most common and dangerous types of online scams.</p>
+          </motion.div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {scamTypes.map((s, i) => (
+              <motion.div key={s.title} custom={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+                <Card className="p-6 border text-center h-full hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                  <div className="h-12 w-12 rounded-xl bg-danger/10 flex items-center justify-center mx-auto mb-4 group-hover:bg-danger/20 group-hover:scale-110 transition-all">
+                    <s.icon className="h-6 w-6 text-danger" />
+                  </div>
+                  <h3 className="font-semibold text-foreground mb-2">{s.title}</h3>
+                  <p className="text-sm text-muted-foreground">{s.desc}</p>
+                </Card>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -188,7 +233,7 @@ export default function Index() {
                 value={demoText}
                 onChange={(e) => setDemoText(e.target.value)}
               />
-              <Button onClick={runDemo} disabled={loading || !demoText.trim()} className="w-full">
+              <Button onClick={runDemo} disabled={loading || !demoText.trim()} className="w-full hover:scale-[1.02] transition-transform">
                 {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing with AI...</> : "Analyze Message"}
               </Button>
             </Card>
@@ -202,18 +247,20 @@ export default function Index() {
       </section>
 
       {/* How it Works */}
-      <section className="py-24">
+      <section id="how-it-works" className="py-24">
         <div className="container max-w-4xl">
-          <h2 className="text-3xl font-bold text-center text-foreground mb-4">How it works</h2>
-          <p className="text-center text-muted-foreground mb-12">Three simple steps to stay safe online</p>
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <h2 className="text-3xl font-bold text-center text-foreground mb-4">How it works</h2>
+            <p className="text-center text-muted-foreground mb-12">Three simple steps to stay safe online</p>
+          </motion.div>
           <div className="grid md:grid-cols-3 gap-8">
             {[
               { step: "1", title: "Paste or Upload", desc: "Copy a suspicious message, link, or screenshot into SafeX." },
               { step: "2", title: "AI Analyzes", desc: "Our AI engine checks against millions of known scam patterns in real time." },
               { step: "3", title: "Get Results", desc: "Receive a detailed risk assessment with confidence score and recommended actions." },
             ].map((s, i) => (
-              <motion.div key={s.step} custom={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center">
-                <div className="h-14 w-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xl font-bold mx-auto mb-4">
+              <motion.div key={s.step} custom={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp} className="text-center group">
+                <div className="h-14 w-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xl font-bold mx-auto mb-4 group-hover:scale-110 group-hover:shadow-lg transition-all">
                   {s.step}
                 </div>
                 <h3 className="font-semibold text-foreground mb-2">{s.title}</h3>
@@ -224,20 +271,22 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Features */}
-      <section id="features" className="py-24 bg-secondary/20">
-        <div className="container">
-          <h2 className="text-3xl font-bold text-center text-foreground mb-4">Everything you need to stay safe</h2>
-          <p className="text-center text-muted-foreground mb-12 max-w-lg mx-auto">Powerful tools to detect and prevent online scams before they cause harm.</p>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((f, i) => (
-              <motion.div key={f.title} custom={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
-                <Card className="p-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border h-full">
-                  <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                    <f.icon className="h-5 w-5 text-primary" />
+      {/* Why Choose SafeX */}
+      <section className="py-24 bg-secondary/20">
+        <div className="container max-w-5xl">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <h2 className="text-3xl font-bold text-center text-foreground mb-4">Why choose SafeX?</h2>
+            <p className="text-center text-muted-foreground mb-12 max-w-lg mx-auto">Built for speed, accuracy, and peace of mind.</p>
+          </motion.div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {whyChoose.map((w, i) => (
+              <motion.div key={w.title} custom={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+                <Card className="p-6 border h-full hover:shadow-lg hover:-translate-y-1 transition-all duration-300 group">
+                  <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 group-hover:scale-110 transition-all">
+                    <w.icon className="h-5 w-5 text-primary" />
                   </div>
-                  <h3 className="font-semibold text-foreground mb-2">{f.title}</h3>
-                  <p className="text-sm text-muted-foreground">{f.desc}</p>
+                  <h3 className="font-semibold text-foreground mb-2">{w.title}</h3>
+                  <p className="text-sm text-muted-foreground">{w.desc}</p>
                 </Card>
               </motion.div>
             ))}
@@ -245,20 +294,74 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section id="testimonials" className="py-24">
+      {/* Features */}
+      <section id="features" className="py-24">
         <div className="container">
-          <h2 className="text-3xl font-bold text-center text-foreground mb-4">What our users say</h2>
-          <p className="text-center text-muted-foreground mb-12">Join thousands who trust SafeX to stay safe online</p>
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <h2 className="text-3xl font-bold text-center text-foreground mb-4">Everything you need to stay safe</h2>
+            <p className="text-center text-muted-foreground mb-12 max-w-lg mx-auto">Powerful tools to detect and prevent online scams before they cause harm.</p>
+          </motion.div>
+          <motion.div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }}>
+            {features.map((f, i) => (
+              <motion.div key={f.title} custom={i} variants={fadeUp}>
+                <Card className="p-6 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 border h-full group">
+                  <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 group-hover:scale-110 transition-all">
+                    <f.icon className="h-5 w-5 text-primary" />
+                  </div>
+                  <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">{f.title}</h3>
+                  <p className="text-sm text-muted-foreground">{f.desc}</p>
+                </Card>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section id="testimonials" className="py-24 bg-secondary/20">
+        <div className="container">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <h2 className="text-3xl font-bold text-center text-foreground mb-4">What our users say</h2>
+            <p className="text-center text-muted-foreground mb-12">Join thousands who trust SafeX to stay safe online</p>
+          </motion.div>
           <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
             {testimonials.map((t, i) => (
               <motion.div key={t.name} custom={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
-                <Card className="p-6 border hover:shadow-md transition-shadow h-full flex flex-col">
-                  <p className="text-sm text-muted-foreground flex-1 mb-4">"{t.text}"</p>
-                  <div>
-                    <p className="font-semibold text-foreground text-sm">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.role}</p>
+                <Card className="p-6 border hover:shadow-lg hover:-translate-y-1 transition-all duration-300 h-full flex flex-col group">
+                  <p className="text-sm text-muted-foreground flex-1 mb-4 italic">"{t.text}"</p>
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold text-primary group-hover:bg-primary/20 transition-colors">
+                      {t.avatar}
+                    </div>
+                    <div>
+                      <p className="font-semibold text-foreground text-sm">{t.name}</p>
+                      <p className="text-xs text-muted-foreground">{t.role}</p>
+                    </div>
                   </div>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-24">
+        <div className="container max-w-3xl">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <h2 className="text-3xl font-bold text-center text-foreground mb-12">Frequently asked questions</h2>
+          </motion.div>
+          <div className="space-y-4">
+            {[
+              { q: "How does SafeX detect scams?", a: "SafeX uses advanced AI models trained on millions of real scam patterns to analyze text, URLs, and images for indicators of phishing, fraud, and social engineering." },
+              { q: "Is my data safe?", a: "Absolutely. All data is encrypted with AES-256 and processed securely. We never share your data with third parties." },
+              { q: "How many scans can I do for free?", a: "Free users get 5 scans per day. Upgrade to Pro for unlimited scans and full access to all features." },
+              { q: "Can I scan screenshots?", a: "Yes! Our Screenshot Analyzer uses AI to extract text from images and analyze them for scam indicators." },
+            ].map((faq, i) => (
+              <motion.div key={i} custom={i} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+                <Card className="p-6 border hover:shadow-md transition-shadow">
+                  <h3 className="font-semibold text-foreground mb-2">{faq.q}</h3>
+                  <p className="text-sm text-muted-foreground">{faq.a}</p>
                 </Card>
               </motion.div>
             ))}
@@ -269,12 +372,14 @@ export default function Index() {
       {/* Pricing */}
       <section id="pricing" className="py-24 bg-secondary/30">
         <div className="container">
-          <h2 className="text-3xl font-bold text-center text-foreground mb-4">Simple, transparent pricing</h2>
-          <p className="text-center text-muted-foreground mb-12">Start free. Upgrade when you need more.</p>
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <h2 className="text-3xl font-bold text-center text-foreground mb-4">Simple, transparent pricing</h2>
+            <p className="text-center text-muted-foreground mb-12">Start free. Upgrade when you need more.</p>
+          </motion.div>
           <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
             {pricing.map((p) => (
-              <motion.div key={p.name} initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}>
-                <Card className={`p-8 border hover:shadow-lg transition-shadow ${p.popular ? "ring-2 ring-primary shadow-lg relative" : ""}`}>
+              <motion.div key={p.name} initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} whileHover={{ scale: 1.02 }} transition={{ duration: 0.3 }}>
+                <Card className={`p-8 border hover:shadow-xl transition-all ${p.popular ? "ring-2 ring-primary shadow-lg relative" : ""}`}>
                   {p.popular && (
                     <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground">
                       Most Popular
@@ -309,7 +414,7 @@ export default function Index() {
             <Shield className="h-12 w-12 text-primary mx-auto mb-6" />
             <h2 className="text-3xl font-bold text-foreground mb-4">Ready to protect yourself?</h2>
             <p className="text-muted-foreground mb-8">Join thousands of users who trust SafeX to keep them safe from online scams.</p>
-            <Button size="lg" asChild className="hover:scale-105 transition-transform">
+            <Button size="lg" asChild className="hover:scale-105 hover:shadow-md transition-all">
               <Link to="/signup">Get Started for Free <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
           </motion.div>
@@ -317,10 +422,42 @@ export default function Index() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t py-12">
-        <div className="container flex flex-col md:flex-row items-center justify-between gap-4">
-          <Logo className="h-6" />
-          <p className="text-sm text-muted-foreground">© 2026 SafeX. Detect. Protect. Trust.</p>
+      <footer className="border-t py-12 bg-secondary/10">
+        <div className="container">
+          <div className="grid md:grid-cols-4 gap-8 mb-8">
+            <div>
+              <Logo className="h-10 mb-4" />
+              <p className="text-sm text-muted-foreground">AI-powered scam detection to keep you safe online.</p>
+            </div>
+            <div>
+              <h4 className="font-semibold text-foreground mb-3 text-sm">Product</h4>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li><a href="#features" className="hover:text-primary transition-colors">Features</a></li>
+                <li><a href="#pricing" className="hover:text-primary transition-colors">Pricing</a></li>
+                <li><a href="#demo" className="hover:text-primary transition-colors">Demo</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-foreground mb-3 text-sm">Company</h4>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li><a href="#" className="hover:text-primary transition-colors">About</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">Blog</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">Careers</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold text-foreground mb-3 text-sm">Legal</h4>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">Terms of Service</a></li>
+                <li><a href="#" className="hover:text-primary transition-colors">Security</a></li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-sm text-muted-foreground">© 2026 SafeX. Detect. Protect. Trust.</p>
+            <p className="text-sm text-muted-foreground">Made with ❤️ for a safer internet</p>
+          </div>
         </div>
       </footer>
     </div>
