@@ -14,7 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      scan_history: {
+        Row: {
+          actions: Json
+          confidence: number
+          created_at: string
+          id: string
+          input_content: string
+          reasons: Json
+          risk_level: string
+          scam_type: string
+          scan_type: string
+          user_id: string
+        }
+        Insert: {
+          actions?: Json
+          confidence: number
+          created_at?: string
+          id?: string
+          input_content: string
+          reasons?: Json
+          risk_level: string
+          scam_type: string
+          scan_type: string
+          user_id: string
+        }
+        Update: {
+          actions?: Json
+          confidence?: number
+          created_at?: string
+          id?: string
+          input_content?: string
+          reasons?: Json
+          risk_level?: string
+          scam_type?: string
+          scan_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
