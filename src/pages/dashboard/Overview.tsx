@@ -123,7 +123,7 @@ export default function Overview() {
               <div>
                 <p className="text-xs text-muted-foreground">{s.label}</p>
                 <p className="text-2xl font-bold text-foreground mt-1">
-                  {loading ? "—" : <AnimatedCounter value={s.value} />}
+                  {loading ? "—" : <AnimatedCounter target={s.value} />}
                 </p>
               </div>
               <s.icon className={`h-7 w-7 ${s.color} opacity-70`} />
