@@ -108,10 +108,21 @@ export default function Index() {
             <Logo className="h-10" />
           </motion.div>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-            <a href="#features" className="hover:text-primary transition-colors">Features</a>
-            <a href="#how-it-works" className="hover:text-primary transition-colors">How it Works</a>
-            <a href="#pricing" className="hover:text-primary transition-colors">Pricing</a>
-            <a href="#testimonials" className="hover:text-primary transition-colors">Reviews</a>
+            {[
+              { href: "#features", label: "Features" },
+              { href: "#how-it-works", label: "How it Works" },
+              { href: "#pricing", label: "Pricing" },
+              { href: "#testimonials", label: "Reviews" },
+            ].map((link) => (
+              <motion.a
+                key={link.href}
+                href={link.href}
+                className="relative hover:text-primary transition-colors after:absolute after:bottom-[-2px] after:left-0 after:w-full after:h-[2px] after:bg-primary after:scale-x-0 hover:after:scale-x-100 after:transition-transform after:duration-300 after:origin-left"
+                whileHover={{ y: -1 }}
+              >
+                {link.label}
+              </motion.a>
+            ))}
           </div>
           <div className="hidden md:flex items-center gap-3">
             <Button variant="ghost" asChild className="hover:text-primary"><Link to="/login">Log in</Link></Button>
