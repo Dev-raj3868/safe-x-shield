@@ -125,8 +125,12 @@ export default function Index() {
             ))}
           </div>
           <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" asChild className="hover:text-primary"><Link to="/login">Log in</Link></Button>
-            <Button asChild className="hover:scale-105 transition-transform"><Link to="/signup">Get Started</Link></Button>
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
+              <Button variant="ghost" asChild className="hover:text-primary"><Link to="/login">Log in</Link></Button>
+            </motion.div>
+            <motion.div whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.95 }}>
+              <Button asChild className="shadow-md hover:shadow-lg transition-shadow"><Link to="/signup">Get Started</Link></Button>
+            </motion.div>
           </div>
           <button className="md:hidden p-2 text-foreground" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
