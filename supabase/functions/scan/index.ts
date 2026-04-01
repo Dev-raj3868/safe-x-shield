@@ -58,7 +58,7 @@ Be precise and specific in reasons — reference exact phrases or elements from 
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: `Analyze this ${type} content carefully for potential scams or fraud:\n\n---\n${content}\n---` },
