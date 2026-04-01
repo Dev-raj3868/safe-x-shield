@@ -13,43 +13,46 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY is not configured");
 
-    const systemPrompt = `You are an expert cybersecurity analyst specializing in scam and fraud detection. Your job is to analyze ${type} content and provide a thorough, accurate assessment.
+    const systemPrompt = `You are an expert cybersecurity analyst. Analyze ${type} content for scam/fraud indicators.
 
-ANALYSIS FRAMEWORK:
-1. **Context Analysis**: Understand the full context — who is the sender, what is the intent, what action is being requested?
-2. **Red Flag Detection**: Look for specific indicators of fraud:
-   - Urgency or pressure tactics ("act now", "limited time", "account suspended")
-   - Requests for sensitive data (passwords, SSN, banking info, OTP codes)
-   - Suspicious URLs (misspelled domains, unusual TLDs, URL shorteners hiding destinations)
-   - Too-good-to-be-true offers (lottery wins, free prizes, unrealistic returns)
-   - Impersonation of trusted entities (banks, government, tech companies)
-   - Poor grammar/spelling inconsistent with the claimed sender
-   - Emotional manipulation (fear, greed, sympathy, romantic interest)
-   - Unusual payment methods (gift cards, cryptocurrency, wire transfers)
-3. **Legitimate Indicators**: Also note signs of legitimacy:
-   - Official domain matching the claimed organization
-   - No requests for sensitive information
-   - Professional tone consistent with the sender
-   - Verifiable contact information
-   - Standard business communication patterns
+CRITICAL ACCURACY RULES:
+- MOST content from legitimate companies (Google, Amazon, banks, etc.) is SAFE. Do NOT flag legitimate communications as dangerous.
+- A message is only "danger" if it has MULTIPLE STRONG red flags (e.g. asking for passwords + fake urgency + suspicious sender).
+- A message is "warning" only if it has 1-2 mild suspicious elements but could still be legitimate.
+- A message is "safe" if it appears to be normal, legitimate communication with no meaningful red flags.
+- Well-known domain names (google.com, amazon.com, paypal.com, etc.) are LEGITIMATE unless misspelled.
+- Standard notifications (order confirmations, shipping updates, account alerts from real companies) are SAFE.
+- Just because a message mentions money, accounts, or security does NOT make it a scam.
+
+RED FLAGS (must have multiple to be "danger"):
+- Requesting passwords, OTPs, SSN, or bank PINs directly
+- Misspelled domains impersonating real companies (e.g., g00gle.com, amaz0n.net)
+- Unsolicited prize/lottery/inheritance notifications
+- Pressure to act immediately with threats of account closure
+- Requests for unusual payment methods (gift cards, crypto, wire to unknown accounts)
+- Grammar/spelling inconsistent with claimed professional sender
+- Links that don't match the claimed organization
+
+LEGITIMATE INDICATORS (these mean SAFE):
+- Official domains matching the claimed company
+- Standard transactional content (receipts, confirmations, status updates)
+- No requests for sensitive credentials
+- Professional formatting consistent with the brand
+- Known service notifications (2FA codes you requested, delivery updates, etc.)
 
 RISK LEVELS:
-- "safe": Content appears legitimate with no significant red flags. Normal communication.
-- "warning": Some suspicious elements present but not definitively a scam. User should proceed with caution and verify independently.
-- "danger": Strong indicators of scam/fraud. Multiple red flags present. User should not engage.
+- "safe": Legitimate content. No significant red flags. Confidence should be 80-95.
+- "warning": Some suspicious elements but not conclusive. Needs verification. Confidence 50-75.  
+- "danger": Clear scam with multiple strong indicators. Confidence 80-98.
 
-CONFIDENCE: Rate 0-100 based on how certain you are of your assessment. Higher confidence requires more evidence.
-
-You MUST respond with ONLY a valid JSON object (no markdown, no code blocks, no extra text):
+Respond with ONLY valid JSON (no markdown):
 {
   "riskLevel": "safe" | "warning" | "danger",
   "confidence": <number 0-100>,
-  "scamType": "<specific type: phishing, smishing, vishing, advance-fee fraud, investment scam, romance scam, tech support scam, impersonation, lottery/prize scam, job scam, cryptocurrency scam, legitimate, or other specific type>",
-  "reasons": ["<detailed reason 1>", "<detailed reason 2>", "<detailed reason 3>"],
-  "actions": ["<specific actionable recommendation 1>", "<specific actionable recommendation 2>"]
-}
-
-Be precise and specific in reasons — reference exact phrases or elements from the content. Provide actionable, practical recommendations.`;
+  "scamType": "<specific type or 'legitimate'>",
+  "reasons": ["<specific reason referencing exact content>"],
+  "actions": ["<actionable recommendation>"]
+}`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -58,10 +61,10 @@ Be precise and specific in reasons — reference exact phrases or elements from 
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "google/gemini-3-flash-preview",
+        model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: systemPrompt },
-          { role: "user", content: `Analyze this ${type} content carefully for potential scams or fraud:\n\n---\n${content}\n---` },
+          { role: "user", content: `Analyze this ${type} content. Be accurate — do NOT mark safe content as dangerous:\n\n---\n${content}\n---` },
         ],
         tools: [
           {
@@ -72,11 +75,11 @@ Be precise and specific in reasons — reference exact phrases or elements from 
               parameters: {
                 type: "object",
                 properties: {
-                  riskLevel: { type: "string", enum: ["safe", "warning", "danger"], description: "Overall risk assessment" },
-                  confidence: { type: "number", minimum: 0, maximum: 100, description: "Confidence percentage in the assessment" },
-                  scamType: { type: "string", description: "Specific type of scam detected or 'legitimate' if safe" },
-                  reasons: { type: "array", items: { type: "string" }, description: "Detailed reasons for the assessment, referencing specific content" },
-                  actions: { type: "array", items: { type: "string" }, description: "Specific actionable recommendations for the user" },
+                  riskLevel: { type: "string", enum: ["safe", "warning", "danger"], description: "Overall risk assessment - use 'safe' for legitimate content" },
+                  confidence: { type: "number", minimum: 0, maximum: 100, description: "Confidence percentage" },
+                  scamType: { type: "string", description: "Type of scam or 'legitimate' if safe" },
+                  reasons: { type: "array", items: { type: "string" }, description: "Specific reasons referencing exact content" },
+                  actions: { type: "array", items: { type: "string" }, description: "Actionable recommendations" },
                 },
                 required: ["riskLevel", "confidence", "scamType", "reasons", "actions"],
                 additionalProperties: false,
@@ -85,7 +88,7 @@ Be precise and specific in reasons — reference exact phrases or elements from 
           },
         ],
         tool_choice: { type: "function", function: { name: "scan_result" } },
-        temperature: 0.2,
+        temperature: 0.1,
       }),
     });
 
@@ -116,7 +119,6 @@ Be precise and specific in reasons — reference exact phrases or elements from 
       result = JSON.parse(cleaned);
     }
 
-    // Validate and normalize the result
     if (!["safe", "warning", "danger"].includes(result.riskLevel)) {
       result.riskLevel = "warning";
     }

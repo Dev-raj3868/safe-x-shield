@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import { ScanResult, type ScanResultData } from "@/components/ScanResult";
-import { scanContent } from "@/lib/scan-api";
+import { scanContent, DailyLimitExceededError } from "@/lib/scan-api";
 import { Loader2, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,6 +12,7 @@ export default function MessageScanner() {
   const [text, setText] = useState("");
   const [result, setResult] = useState<ScanResultData | null>(null);
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
   const scan = async () => {
     if (!text.trim()) return;
@@ -20,6 +22,11 @@ export default function MessageScanner() {
       const r = await scanContent(text, "message");
       setResult(r);
     } catch (e: any) {
+      if (e instanceof DailyLimitExceededError) {
+        toast.error("Daily limit reached! Redirecting to upgrade...");
+        navigate("/dashboard/upgrade");
+        return;
+      }
       toast.error(e.message || "Scan failed");
     }
     setLoading(false);

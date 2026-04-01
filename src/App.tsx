@@ -18,6 +18,7 @@ import ScreenshotAnalyzer from "./pages/dashboard/ScreenshotAnalyzer";
 import ScanHistory from "./pages/dashboard/ScanHistory";
 import ReportScam from "./pages/dashboard/ReportScam";
 import SettingsPage from "./pages/dashboard/SettingsPage";
+import PurchasePro from "./pages/dashboard/PurchasePro";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const App = () => (
               <Route path="history" element={<ScanHistory />} />
               <Route path="report" element={<ReportScam />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="upgrade" element={<PurchasePro />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
