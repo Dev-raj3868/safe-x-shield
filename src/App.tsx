@@ -44,6 +44,7 @@ const App = () => (
               <Route path="history" element={<ScanHistory />} />
               <Route path="report" element={<ReportScam />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="upgrade" element={<PurchasePro />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
