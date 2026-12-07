@@ -1,8 +1,50 @@
-# Safe Scan AI
+# Safe-X Shield — Security Risk Scanner
 
-Build a modern SaaS web application called **Safe X**, an AI-powered scam detection platform that allows users to analyze messages, links, and screenshots to detect potential scams in real time. The app should use a clean, professional **light theme** with a minimal design style similar to Stripe, using a white background, soft shadows, rounded cards, and primary blue (#2563EB) with green (safe), red (danger), and yellow (warning) indicators. Create a full website including a landing page with a hero section (“Check if it’s a scam in seconds”), interactive demo input, feature sections, and pricing, along with authentication (email and Google login) and a protected dashboard. Inside the dashboard, include a sidebar with features: Message Scanner, Link Scanner, Screenshot Analyzer, History, Report Scam, and Settings. Each scanner should have input fields and display structured AI results including risk level, confidence percentage, scam type, reasons, and recommended actions with proper color coding. Add a history page with filters, a report scam form, and a pricing system with free and pro plans. Ensure the UI is fully responsive, fast, and built with reusable components, and include placeholder API integration for AI responses. The final output should be a polished, production-quality SaaS interface ready for backend and AI integration, not a basic template. Logo given above image
+A security-oriented web application interface with a protected dashboard, scan-result presentation and risk classification components.
 
+## Features / repository contents
 
-**Live app**: https://safexshield.netlify.app/
+Protected dashboard layout; scan-result view; risk badge/indicator; animated counters and shared navigation. Security scores and scan outputs should be treated as tool output, not as a guarantee that a system is safe; verify scanner logic and backend integrations.
 
+## Technology stack
+
+React, TypeScript, Vite, Tailwind CSS, Radix UI and chart/UI components.
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20 or a version compatible with the repository lockfile
+- npm
+- Git
+
+### Clone and install
+
+```bash
+git clone https://github.com/Dev-raj3868/safe-x-shield.git
+cd safe-x-shield
+npm install
 ```
+
+### Run / develop
+
+```bash
+npm run dev
+```
+
+For frontend projects, see the package manifest for available scripts. For the log-report task, use the task instructions and test script as the authoritative execution procedure.
+
+## Security, data and maintenance
+
+- Do not commit credentials, private keys, production API tokens or personal data.
+- Validate any external service response and all user-supplied input.
+- Review task artifacts and logs for accidental inclusion of secrets before sharing them.
+- Do not treat a visual security indicator as proof of complete protection.
+
+## License
+
+All rights are reserved. See [LICENSE](./LICENSE) for viewing and evaluation restrictions.
+
+## Author
+
+**Dev Raj** · [GitHub](https://github.com/Dev-raj3868)
